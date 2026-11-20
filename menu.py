@@ -7,22 +7,28 @@ from ui_helpers import ask_option, print_option, print_title, wait_for_enter
 # Создайте функцию, которая показывает правила игры.
 def show_rules():
     # Покажите заголовок "Правила игры" с помощью print_title().
+    print_title("Правила игры")
     # Пройдите по RULES_TEXT, нумеруя правила с единицы.
-    # Напечатайте каждое правило с помощью print_option().
+    for number, rule in enumerate(RULES_TEXT, start=1):
+        # Напечатайте каждое правило с помощью print_option().
+        print_option(number, rule)
     # Вызовите wait_for_enter(), чтобы игрок успел прочитать правила.
-    # Пока оставляем функцию пустой: замените pass своей реализацией по шагам выше.
-    pass
+    wait_for_enter()
 
 
 # Создайте функцию, которая показывает главное меню.
 def show_main_menu():
     # Покажите название игры из GAME_TITLE с помощью print_title().
+    print_title(GAME_TITLE)
     # Пройдите по MAIN_MENU_ITEMS и покажите ключ и название каждого пункта через print_option().
+    for key, item in MAIN_MENU_ITEMS.items():
+        # Печатаем номер и подпись текущего пункта на одной строке.
+        print_option(key, item)
     # Получите выбор через ask_option(), передав пункты меню, приглашение и сообщение об ошибке.
     # ask_option() повторяет ввод при ошибке и возвращает выбранный ключ строкой.
+    choice = ask_option(MAIN_MENU_ITEMS, "Твой выбор: ", "Такого пункта нет. Попробуй ещё раз.")
     # Верните выбранный ключ, чтобы main.py мог выполнить нужное действие.
-    # Пока оставляем функцию пустой: замените pass своей реализацией по шагам выше.
-    pass
+    return choice
 
 
 # Проверяем, что файл запущен напрямую, а не подключен в другой файл через import.

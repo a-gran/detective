@@ -1,17 +1,21 @@
+# Берём функцию, которая переносит длинный текст по границам слов.
+from textwrap import fill
+
 # Берем данные дела из файла данных.
 from data import CASE_DATA
 # Берем общие функции для красивого заголовка и ожидания Enter.
-from ui_helpers import print_title, wait_for_enter
+from ui_helpers import WIDTH, print_title, wait_for_enter
 
 
 # Создайте функцию, которая показывает описание дела.
 def show_case_description():
     # Покажите название дела из CASE_DATA["title"] с помощью print_title().
+    print_title(CASE_DATA["title"])
     # print_title() уже печатает разделитель под заголовком.
     # Напечатайте описание дела из CASE_DATA["description"].
+    print(fill(CASE_DATA["description"], width=WIDTH))
     # Вызовите wait_for_enter(), чтобы игрок успел прочитать текст.
-    # Пока оставляем функцию пустой: замените pass своей реализацией по шагам выше.
-    pass
+    wait_for_enter()
 
 
 # Проверяем, что файл запущен напрямую, а не подключен в другой файл через import.

@@ -7,14 +7,16 @@ from ui_helpers import ask_option, print_field, print_option, print_title
 # Создайте функцию, которая просит игрока выбрать сложность.
 def choose_difficulty():
     # Покажите заголовок "Выбор сложности" с помощью print_title().
+    print_title("Выбор сложности")
     # Пройдите по DIFFICULTY_SETTINGS: у каждого варианта есть ключ и словарь настроек.
-    # Покажите ключ, название из "name" и описание из "description".
-    # Для оформления используйте print_option() и print_field().
+    for key, settings in DIFFICULTY_SETTINGS.items():
+        # Печатаем номер и название уровня, чтобы игрок мог выбрать его из списка.
+        print_option(key, settings["name"])
     # Получите выбор через ask_option(), передав варианты, приглашение и сообщение об ошибке.
     # ask_option() повторяет ввод, пока игрок не выберет существующий ключ.
+    key = ask_option(DIFFICULTY_SETTINGS, "Выбери сложность: ", "Выбери номер из списка.")
     # Верните весь словарь настроек выбранной сложности из DIFFICULTY_SETTINGS.
-    # Пока оставляем функцию пустой: замените pass своей реализацией по шагам выше.
-    pass
+    return DIFFICULTY_SETTINGS[key]
 
 
 # Проверяем, что файл запущен напрямую, а не подключен в другой файл через import.
@@ -25,8 +27,14 @@ if __name__ == "__main__":
     try:
         # Запускаем выбор сложности отдельно от остальной игры.
         test_difficulty = choose_difficulty()
-        # Печатаем выбранные настройки, чтобы ученик проверил результат функции.
-        print(test_difficulty)
+        # Показываем название уровня, который выбрал игрок.
+        print_title(f"Выбрана сложность: {test_difficulty['name']}")
+        # Показываем, сколько вопросов игрок может задать за расследование.
+        print_field("Вопросов", test_difficulty["questions"])
+        # Показываем, сколько подсказок доступно игроку.
+        print_field("Подсказок", test_difficulty["hints"])
+        # Выводим короткое объяснение выбранного уровня.
+        print_field("Описание", test_difficulty["description"])
     # Ловим ошибку, если ученик еще не реализовал проверяемую функцию.
     except NotImplementedError as error:
         # Показываем понятную подсказку о задании, которое нужно доделать.
