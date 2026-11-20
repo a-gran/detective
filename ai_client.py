@@ -20,14 +20,14 @@ def ask_groq(prompt):
             "Content-Type": "application/json",
         },
         json={
-            "model": "llama-3.3-70b-versatile",
+            "model": "openai/gpt-oss-20b",
             "messages": [
                 {"role": "system", "content": "Ты персонаж детективной игры."},
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.4,
         },
-        timeout=30,
+        timeout=500,
     )
     # Проверяем код ответа от сервера.
     response.raise_for_status()
