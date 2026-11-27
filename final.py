@@ -1,45 +1,67 @@
 # Берем учебную функцию анализа версии игрока.
 from ai_client import analyze_player_version
+# Берём ошибки HTTP-запросов, чтобы финал открывался даже без связи с Groq.
+from requests import RequestException
 # Берем данные дела, подозреваемых и финальные тексты из файла данных.
-from data import CASE_DATA, RESULT_TEXTS, SUSPECTS
-
+from data import CASE_DATA, RESULT_TEXTS
+# Подключаем общий выбор подозреваемого, который уже используется в игре.
+from suspects import choose_suspect
 # Берем общие функции для ввода, красивого вывода финала и ожидания Enter.
-from ui_helpers import (
-    ask_number,
-    ask_text,
-    print_field,
-    print_option,
-    print_title,
-    wait_for_enter,
-)
-
-
-# Создайте функцию, которая помогает выбрать подозреваемого.
-def choose_suspect():
-    # Покажите заголовок "Список подозреваемых" с помощью print_title().
-    # Пройдите по SUSPECTS и покажите номера от единицы, имена из "name" и роли из "role".
-    # Получите выбор через ask_number(), передав количество подозреваемых и приглашение.
-    # ask_number() проверяет ввод и возвращает индекс, который уже начинается с нуля.
-    # Верните словарь выбранного подозреваемого из списка SUSPECTS.
-    # Пока оставляем функцию пустой: замените pass своей реализацией по шагам выше.
-    pass
+from ui_helpers import ask_text, print_field, print_text, print_title, wait_for_enter
 
 
 # Создайте функцию, которая проводит финальное обвинение.
 def make_accusation():
+    # Покажите заголовок "Финальное обвинение".
+    print_title("Финальное обвинение")
     # Выберите подозреваемого через choose_suspect().
-    # Покажите заголовок "Финальное обвинение" и попросите объяснить версию через ask_text().
+    suspect = choose_suspect()
+    # Если номер не подошёл, оставляем дело открытым и возвращаемся в меню.
+    if suspect is None:
+        # Объясняем, почему результат пока не показывается.
+        print("Подозреваемый не выбран.")
+        # Оставляем сообщение на экране, пока игрок его читает.
+        wait_for_enter()
+        # Передаём главной программе, что расследование продолжается.
+        return False
+    # Попросите игрока объяснить свою версию через ask_text().
+    version = ask_text("Опиши свою версию: ")
+    # Забираем имя из карточки, чтобы использовать его в проверке и комментарии.
+    accused_name = suspect["name"]
     # Сравните имя подозреваемого с CASE_DATA["criminal"], не учитывая регистр букв.
-    # Под заголовком "Результат" покажите RESULT_TEXTS["correct"] или RESULT_TEXTS["wrong"].
-    # Покажите версию игрока с подписью RESULT_TEXTS["player_version_label"].
-    # Покажите CASE_DATA["solution"] с подписью RESULT_TEXTS["solution_label"].
-    # Для подписей и текста используйте print_field().
-    # Вызовите analyze_player_version(), передав версию игрока, имя обвиняемого и CASE_DATA.
-    # Напечатайте полученный комментарий помощника.
+    is_correct = accused_name.casefold() == CASE_DATA["criminal"].casefold()
+    # Выбираем готовый текст для правильного или неправильного ответа.
+    result = RESULT_TEXTS["correct"] if is_correct else RESULT_TEXTS["wrong"]
+    # Добавляем заголовок, чтобы отделить итог от ввода игрока.
+    print_title("Результат")
+    # Печатаем, угадал ли игрок виновного.
+    print_text(result)
+    # Отделяем объявление результата от объяснений.
+    print()
+    # Показываем, кого игрок обвинил и чем объяснил свой выбор.
+    print_field(RESULT_TEXTS["player_version_label"], f"{accused_name}. {version}")
+    # Разделяем версию игрока и разгадку дела.
+    print()
+    # Рассказываем, как дело произошло на самом деле.
+    print_field(RESULT_TEXTS["solution_label"], CASE_DATA["solution"])
+    # Отделяем комментарий помощника пустой строкой от решения дела.
+    print()
+    # Пробуем дополнить итог разбором доводов игрока.
+    try:
+        # Вызовите analyze_player_version(), передав версию игрока, имя обвиняемого и CASE_DATA.
+        commentary = analyze_player_version(version, accused_name, CASE_DATA)
+    # Перехватываем ошибки связи, отсутствующих настроек или неожиданного ответа сервера.
+    except (RequestException, ValueError, KeyError, IndexError, TypeError):
+        # Объясняем, почему есть результат игры, но нет разбора доводов.
+        print("Комментарий помощника сейчас недоступен.")
+    # Если запрос сработал, показываем полученный разбор.
+    else:
+        # Переносим длинный комментарий на несколько строк, чтобы его было удобно читать.
+        print_text(commentary.strip())
     # Вызовите wait_for_enter(), чтобы игрок успел прочитать итог.
+    wait_for_enter()
     # Верните True, чтобы main.py понял, что партия закончилась.
-    # Пока оставляем функцию пустой: замените pass своей реализацией по шагам выше.
-    pass
+    return True
 
 
 # Проверяем, что файл запущен напрямую, а не подключен в другой файл через import.
