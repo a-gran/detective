@@ -86,16 +86,20 @@ def interview_suspect(game_state):
     question_key = ask_option(available_questions, "Выбери номер вопроса: ", "Выбери вопрос из списка.")
     # Получите текст вопроса через get_question_text().
     question_text = get_question_text(question_key)
+
+
     # Сначала пытаемся получить живой ответ персонажа через Groq.
-    try:
+    # try:
         # Забираем сам ответ и запрос, по которому он был получен.
-        answer, prompt = get_character_answer(suspect, question_key, question_text, CASE_DATA)
+    answer, prompt = get_character_answer(suspect, question_key, question_text, CASE_DATA)
     # Если запрос или разбор ответа сервера не удался, используем карточку персонажа.
-    except (RequestException, ValueError, KeyError, IndexError, TypeError):
+    # except (RequestException, ValueError, KeyError, IndexError, TypeError):
         # Выбираем заготовленный ответ на тот же самый вопрос.
-        answer = answers[question_key]
+        # answer = answers[question_key]
         # Оставляем поле запроса пустым, как в запасном сценарии ученической версии.
-        prompt = ""
+        # prompt = ""
+
+
     # После получения ответа уменьшите game_state["questions_left"] на единицу.
     game_state["questions_left"] -= 1
     # Собираем запись, которую позднее увидит игрок в истории допросов.
